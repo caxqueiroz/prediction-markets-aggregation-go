@@ -18,6 +18,6 @@ const (
 
 // PriceLevel represents a single bid or ask level (price in cents, size in shares).
 type PriceLevel struct {
-	Price int64 `json:"price"`
-	Size  int64 `json:"size"`
+	Price float64 `json:"price"`
+	Size  float64 `json:"size"`
 }

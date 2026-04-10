@@ -27,8 +27,8 @@ func (s *DelphiService) GetCluster(ctx context.Context, delphiID string) (*Clust
 	var out ClusterResponse
 	req := &request{
 		method: "GET",
-		path:   "/api/v1/delphi/{id}/cluster",
-		pathP:  map[string]string{"id": delphiID},
+		path:   "/api/v1/delphi/{delphi_id}/cluster",
+		pathP:  map[string]string{"delphi_id": delphiID},
 	}
 	if err := s.c.do(ctx, req, &out); err != nil {
 		return nil, err
@@ -41,8 +41,8 @@ func (s *DelphiService) GetMarkets(ctx context.Context, delphiID string) (*Delph
 	var out DelphiMarketsResponse
 	req := &request{
 		method: "GET",
-		path:   "/api/v1/delphi/{id}/markets",
-		pathP:  map[string]string{"id": delphiID},
+		path:   "/api/v1/delphi/{delphi_id}/markets",
+		pathP:  map[string]string{"delphi_id": delphiID},
 	}
 	if err := s.c.do(ctx, req, &out); err != nil {
 		return nil, err

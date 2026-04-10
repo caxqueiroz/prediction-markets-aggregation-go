@@ -1,19 +1,26 @@
 package delphi
 
-// KLSIMarket is a Kalshi market summary.
+// KLSIMarket is a Kalshi market from the list endpoint.
 type KLSIMarket struct {
-	MarketID     string `json:"market_id"`
-	Ticker       string `json:"ticker,omitempty"`
-	Title        string `json:"title"`
-	Status       string `json:"status,omitempty"`
-	Category     string `json:"category,omitempty"`
-	OpenTime     string `json:"open_time,omitempty"`
-	CloseTime    string `json:"close_time,omitempty"`
-	YesBid       int64  `json:"yes_bid,omitempty"`
-	YesAsk       int64  `json:"yes_ask,omitempty"`
-	LastPrice    int64  `json:"last_price,omitempty"`
-	Volume       int64  `json:"volume,omitempty"`
-	OpenInterest int64  `json:"open_interest,omitempty"`
+	KlsiID    string `json:"klsi_id"`
+	Title     string `json:"title"`
+	CloseTime string `json:"close_time,omitempty"`
+	Closed    bool   `json:"closed,omitempty"`
+	Rules     any    `json:"rules,omitempty"`
+	Category  string `json:"category,omitempty"`
+	EventID   string `json:"event_id,omitempty"`
+}
+
+// KLSIMarketDetail is a single market detail response.
+type KLSIMarketDetail struct {
+	KlsiID      string `json:"klsi_id"`
+	Title       string `json:"title"`
+	Description string `json:"description,omitempty"`
+	CloseTime   string `json:"close_time,omitempty"`
+	Closed      bool   `json:"closed,omitempty"`
+	Rules       any    `json:"rules,omitempty"`
+	Category    string `json:"category,omitempty"`
+	EventID     string `json:"event_id,omitempty"`
 }
 
 // KLSIEvent groups Kalshi markets under one event.
@@ -23,77 +30,78 @@ type KLSIEvent struct {
 	Markets []KLSIMarket `json:"markets,omitempty"`
 }
 
-// OrderbookSnapshot is a full-depth orderbook at a point in time.
-type OrderbookSnapshot struct {
-	MarketID  string       `json:"market_id"`
-	Timestamp string       `json:"timestamp"`
-	Bids      []PriceLevel `json:"bids"`
-	Asks      []PriceLevel `json:"asks"`
+// KLSIOrderbookSnapshot is a single orderbook snapshot.
+// BidSide and AskSide are arrays of 101 values (indices 0-100 for $0.00-$1.00).
+type KLSIOrderbookSnapshot struct {
+	BidSide      []float64 `json:"bid_side"`
+	AskSide      []float64 `json:"ask_side"`
+	SnapshotTime string    `json:"snapshot_time"`
 }
 
-// TopOfBookKLSI is the top 5 bid/ask levels.
-type TopOfBookKLSI struct {
-	MarketID  string       `json:"market_id"`
-	Timestamp string       `json:"timestamp"`
-	Bids      []PriceLevel `json:"bids"`
-	Asks      []PriceLevel `json:"asks"`
+// KLSITrade is a single Kalshi trade record.
+type KLSITrade struct {
+	TradeID   string  `json:"trade_id"`
+	Timestamp string  `json:"timestamp"`
+	YesPrice  float64 `json:"yes_price"`
+	NoPrice   float64 `json:"no_price"`
+	Count     int     `json:"count"`
+	TakerSide string  `json:"taker_side"`
 }
 
-// TradeKLSI is a single trade record.
-type TradeKLSI struct {
-	TradeID   string `json:"trade_id"`
-	Timestamp string `json:"timestamp"`
-	Price     int64  `json:"price"`
-	Size      int64  `json:"size"`
-	Side      Side   `json:"side,omitempty"`
+// KLSIPricePoint is a single price-history sample.
+type KLSIPricePoint struct {
+	Timestamp    string  `json:"timestamp"`
+	YesBid       float64 `json:"yes_bid"`
+	YesAsk       float64 `json:"yes_ask"`
+	NoBid        float64 `json:"no_bid"`
+	NoAsk        float64 `json:"no_ask"`
+	Volume       float64 `json:"volume"`
+	OpenInterest float64 `json:"open_interest"`
 }
 
-// TradeHistoryPage is a page of trades.
-type TradeHistoryPage struct {
-	Trades []TradeKLSI `json:"trades"`
-	PageInfo
+// KLSITopOfBook is the top of book for a Kalshi market.
+type KLSITopOfBook struct {
+	BestBid       float64      `json:"best_bid"`
+	BestAsk       float64      `json:"best_ask"`
+	BidLevels     []PriceLevel `json:"bid_levels"`
+	AskLevels     []PriceLevel `json:"ask_levels"`
+	VenueMarketID string       `json:"venue_market_id,omitempty"`
+	Timestamp     string       `json:"timestamp"`
 }
 
-// PricePoint is a single price-history sample.
-type PricePoint struct {
-	Timestamp string `json:"timestamp"`
-	Price     int64  `json:"price"`
+// KLSIRawDelta is a tick-by-tick orderbook change.
+type KLSIRawDelta struct {
+	PriceLevel      float64 `json:"price_level"`
+	SizeDelta       float64 `json:"size_delta"`
+	Side            string  `json:"side"`
+	ServerTimestamp string  `json:"server_timestamp"`
+	IngestTimestamp string  `json:"ingest_timestamp"`
+	Venue           string  `json:"venue,omitempty"`
+	Exchange        string  `json:"exchange,omitempty"`
 }
 
-// PriceSeries is a price-history series.
-type PriceSeries struct {
-	MarketID string       `json:"market_id"`
-	Points   []PricePoint `json:"points"`
-}
-
-// RawDeltaKLSI is a tick-by-tick orderbook change.
-type RawDeltaKLSI struct {
-	Timestamp string `json:"timestamp"`
-	Side      Side   `json:"side"`
-	Price     int64  `json:"price"`
-	SizeDelta int64  `json:"size_delta"`
-}
-
-// KLSIMarketsPage is a paginated list of Kalshi markets.
+// KLSIMarketsPage is the paginated list of Kalshi markets.
 type KLSIMarketsPage struct {
 	Markets []KLSIMarket `json:"markets"`
-	PageInfo
+	Count   int          `json:"count"`
+	Limit   int          `json:"limit"`
+	Offset  int          `json:"offset"`
 }
 
 // OrderbookAnalytics is the pre-computed metrics payload.
 type OrderbookAnalytics struct {
 	MarketID         string  `json:"market_id"`
 	Timestamp        string  `json:"timestamp"`
-	BidAskSpread     int64   `json:"bid_ask_spread"`
+	BidAskSpread     float64 `json:"bid_ask_spread"`
 	MidPrice         float64 `json:"mid_price"`
 	WeightedMidPrice float64 `json:"weighted_mid_price,omitempty"`
 }
 
 // BestQuotePoint is a single point in a best-quote time series.
 type BestQuotePoint struct {
-	Timestamp string `json:"timestamp"`
-	BestBid   int64  `json:"best_bid"`
-	BestAsk   int64  `json:"best_ask"`
+	Timestamp string  `json:"timestamp"`
+	BestBid   float64 `json:"best_bid"`
+	BestAsk   float64 `json:"best_ask"`
 }
 
 // BestQuotesSeries is a time series of best bid/ask quotes.
@@ -101,3 +109,4 @@ type BestQuotesSeries struct {
 	MarketID string           `json:"market_id"`
 	Points   []BestQuotePoint `json:"points"`
 }
+

@@ -22,42 +22,28 @@ func (o *SearchOptions) apply(q url.Values) {
 
 // EventSearchResult is a single hit from Events.
 type EventSearchResult struct {
-	ID       string `json:"id"`
+	Type     string `json:"type"`
+	MarketID string `json:"market_id"`
 	Title    string `json:"title"`
-	Exchange string `json:"exchange,omitempty"`
+	Category string `json:"category,omitempty"`
 }
 
-// EventsSearchResponse is the response from Events.
-type EventsSearchResponse struct {
-	Results []EventSearchResult `json:"results"`
+// Events searches for events matching q across all exchanges.
+// The API returns a JSON array of results.
+func (s *SearchService) Events(ctx context.Context, q string, opts *SearchOptions) ([]EventSearchResult, error) {
+	qv := url.Values{}
+	qv.Set("q", q)
+	opts.apply(qv)
+	var out []EventSearchResult
+	if err := s.c.do(ctx, &request{method: "GET", path: "/api/v1/events/search", query: qv}, &out); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 // SuggestResponse is the response from Suggest.
 type SuggestResponse struct {
 	Suggestions []string `json:"suggestions"`
-}
-
-// MarketSearchResult is a single hit from Markets.
-type MarketSearchResult struct {
-	ClusterID string `json:"cluster_id"`
-	Title     string `json:"title,omitempty"`
-}
-
-// MarketsSearchResponse is the response from Markets.
-type MarketsSearchResponse struct {
-	Results []MarketSearchResult `json:"results"`
-}
-
-// Events searches for events matching q across all exchanges.
-func (s *SearchService) Events(ctx context.Context, q string, opts *SearchOptions) (*EventsSearchResponse, error) {
-	qv := url.Values{}
-	qv.Set("q", q)
-	opts.apply(qv)
-	var out EventsSearchResponse
-	if err := s.c.do(ctx, &request{method: "GET", path: "/api/v1/events/search", query: qv}, &out); err != nil {
-		return nil, err
-	}
-	return &out, nil
 }
 
 // Suggest returns autocomplete suggestions for q.
@@ -71,14 +57,24 @@ func (s *SearchService) Suggest(ctx context.Context, q string) (*SuggestResponse
 	return &out, nil
 }
 
+// MarketSearchResult is a single hit from Markets.
+type MarketSearchResult struct {
+	DelphiID    string          `json:"delphi_id"`
+	Title       string          `json:"title,omitempty"`
+	ClusterSize int             `json:"cluster_size,omitempty"`
+	LastUpdate  string          `json:"last_update,omitempty"`
+	Markets     []ClusterMarket `json:"markets,omitempty"`
+}
+
 // Markets searches Delphi market clusters matching q.
-func (s *SearchService) Markets(ctx context.Context, q string, opts *SearchOptions) (*MarketsSearchResponse, error) {
+// The API returns a JSON array of results.
+func (s *SearchService) Markets(ctx context.Context, q string, opts *SearchOptions) ([]MarketSearchResult, error) {
 	qv := url.Values{}
 	qv.Set("q", q)
 	opts.apply(qv)
-	var out MarketsSearchResponse
+	var out []MarketSearchResult
 	if err := s.c.do(ctx, &request{method: "GET", path: "/api/v1/search/markets", query: qv}, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }

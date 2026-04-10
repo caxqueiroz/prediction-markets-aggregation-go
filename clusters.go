@@ -7,8 +7,8 @@ func (s *ClustersService) Get(ctx context.Context, clusterID string) (*ClusterRe
 	var out ClusterResponse
 	req := &request{
 		method: "GET",
-		path:   "/api/v1/clusters/{id}",
-		pathP:  map[string]string{"id": clusterID},
+		path:   "/api/v1/clusters/{cluster_id}",
+		pathP:  map[string]string{"cluster_id": clusterID},
 	}
 	if err := s.c.do(ctx, req, &out); err != nil {
 		return nil, err

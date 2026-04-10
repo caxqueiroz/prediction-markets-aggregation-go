@@ -51,8 +51,8 @@ func TestDo_PathAndQuery(t *testing.T) {
 	var out map[string]any
 	err := c.do(context.Background(), &request{
 		method: "GET",
-		path:   "/api/v1/klsi/{id}/orderbook",
-		pathP:  map[string]string{"id": "KXPRES-24-DJT"},
+		path:   "/api/v1/klsi/{klsi_id}/orderbook",
+		pathP:  map[string]string{"klsi_id": "KXPRES-24-DJT"},
 		query:  q,
 	}, &out)
 	if err != nil {

@@ -1,78 +1,52 @@
 package delphi
 
-// PolyMarket is a Polymarket market summary.
+// PolyMarket is a Polymarket market from the list endpoint.
 type PolyMarket struct {
-	MarketID    string  `json:"market_id"`
-	ConditionID string  `json:"condition_id,omitempty"`
-	Title       string  `json:"title"`
-	Status      string  `json:"status,omitempty"`
-	Category    string  `json:"category,omitempty"`
-	YesBid      float64 `json:"yes_bid,omitempty"`
-	YesAsk      float64 `json:"yes_ask,omitempty"`
-	LastPrice   float64 `json:"last_price,omitempty"`
-	Volume      float64 `json:"volume,omitempty"`
-	Liquidity   float64 `json:"liquidity,omitempty"`
+	PolyID      string `json:"poly_id"`
+	Title       string `json:"title"`
+	Description string `json:"description,omitempty"`
+	ConditionID string `json:"condition_id,omitempty"`
+	Rules       any    `json:"rules,omitempty"`
+	EndDate     string `json:"end_date,omitempty"`
+	Closed      bool   `json:"closed,omitempty"`
+	Category    string `json:"category,omitempty"`
 }
 
-// PolyPriceLevel uses sub-cent precision.
-type PolyPriceLevel struct {
-	Price float64 `json:"price"`
-	Size  float64 `json:"size"`
-}
-
-// PolyOrderbook is a Polymarket orderbook snapshot.
-type PolyOrderbook struct {
-	MarketID  string           `json:"market_id"`
-	Timestamp string           `json:"timestamp"`
-	Bids      []PolyPriceLevel `json:"bids"`
-	Asks      []PolyPriceLevel `json:"asks"`
-}
-
-// TopOfBookPoly is the top 5 bid/ask levels for a Polymarket market.
-type TopOfBookPoly struct {
-	MarketID  string           `json:"market_id"`
-	Timestamp string           `json:"timestamp"`
-	Bids      []PolyPriceLevel `json:"bids"`
-	Asks      []PolyPriceLevel `json:"asks"`
+// PolyOrderbookSnapshot is a single Polymarket orderbook snapshot.
+// BidSide and AskSide are arrays of 1001 values ($0.000-$1.000 in $0.001 increments).
+type PolyOrderbookSnapshot struct {
+	TokenID      string    `json:"token_id"`
+	Outcome      string    `json:"outcome"`
+	BidSide      []float64 `json:"bid_side"`
+	AskSide      []float64 `json:"ask_side"`
+	SnapshotTime string    `json:"snapshot_time"`
+	MarketID     string    `json:"market_id"`
 }
 
 // PolyTrade is a Polymarket trade record.
 type PolyTrade struct {
-	TradeID   string  `json:"trade_id"`
-	Timestamp string  `json:"timestamp"`
 	Price     float64 `json:"price"`
 	Size      float64 `json:"size"`
-	Side      Side    `json:"side,omitempty"`
+	TokenID   string  `json:"token_id"`
+	Outcome   string  `json:"outcome"`
+	Side      string  `json:"side"`
+	Timestamp string  `json:"timestamp"`
 }
 
-// PolyTradeHistoryPage is a page of Polymarket trades.
-type PolyTradeHistoryPage struct {
-	Trades []PolyTrade `json:"trades"`
-	PageInfo
-}
-
-// PolyPricePoint is a single price-history sample.
+// PolyPricePoint is a single Polymarket price sample.
 type PolyPricePoint struct {
-	Timestamp string  `json:"timestamp"`
-	Price     float64 `json:"price"`
+	Exchange    string  `json:"exchange"`
+	ConditionID string  `json:"condition_id"`
+	TokenID     string  `json:"token_id"`
+	Outcome     string  `json:"outcome"`
+	Price       float64 `json:"price"`
+	Timestamp   string  `json:"timestamp"`
 }
 
-// PolyPriceSeries is a Polymarket price-history series.
-type PolyPriceSeries struct {
-	MarketID string           `json:"market_id"`
-	Points   []PolyPricePoint `json:"points"`
-}
-
-// RawDeltaPoly is a raw orderbook delta.
-type RawDeltaPoly struct {
-	Timestamp string  `json:"timestamp"`
-	Side      Side    `json:"side"`
-	Price     float64 `json:"price"`
-	SizeDelta float64 `json:"size_delta"`
-}
-
-// PolyMarketsPage is a paginated list of Polymarket markets.
+// PolyMarketsPage is the paginated list of Polymarket markets.
 type PolyMarketsPage struct {
 	Markets []PolyMarket `json:"markets"`
-	PageInfo
+	Count   int          `json:"count"`
+	Limit   int          `json:"limit"`
+	Offset  int          `json:"offset"`
 }

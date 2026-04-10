@@ -126,62 +126,62 @@ func (o *AnalyticsOptions) apply(q url.Values) {
 
 // --- Service methods ---
 
-func (s *KalshiService) GetMarket(ctx context.Context, klsiID string) (*KLSIMarket, error) {
-	var out KLSIMarket
-	req := &request{method: "GET", path: "/api/v1/klsi/{id}/market", pathP: map[string]string{"id": klsiID}}
+func (s *KalshiService) GetMarket(ctx context.Context, klsiID string) (*KLSIMarketDetail, error) {
+	var out KLSIMarketDetail
+	req := &request{method: "GET", path: "/api/v1/klsi/{klsi_id}/market", pathP: map[string]string{"klsi_id": klsiID}}
 	if err := s.c.do(ctx, req, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-func (s *KalshiService) GetOrderbook(ctx context.Context, klsiID string, opts *OrderbookOptions) (*OrderbookSnapshot, error) {
+func (s *KalshiService) GetOrderbook(ctx context.Context, klsiID string, opts *OrderbookOptions) ([]KLSIOrderbookSnapshot, error) {
 	q := url.Values{}
 	opts.apply(q)
-	var out OrderbookSnapshot
-	req := &request{method: "GET", path: "/api/v1/klsi/{id}/orderbook", pathP: map[string]string{"id": klsiID}, query: q}
+	var out []KLSIOrderbookSnapshot
+	req := &request{method: "GET", path: "/api/v1/klsi/{klsi_id}/orderbook", pathP: map[string]string{"klsi_id": klsiID}, query: q}
 	if err := s.c.do(ctx, req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
-func (s *KalshiService) GetTradeHistory(ctx context.Context, klsiID string, opts *TradeHistoryOptions) (*TradeHistoryPage, error) {
+func (s *KalshiService) GetTradeHistory(ctx context.Context, klsiID string, opts *TradeHistoryOptions) ([]KLSITrade, error) {
 	q := url.Values{}
 	opts.apply(q)
-	var out TradeHistoryPage
-	req := &request{method: "GET", path: "/api/v1/klsi/{id}/tradehistory", pathP: map[string]string{"id": klsiID}, query: q}
+	var out []KLSITrade
+	req := &request{method: "GET", path: "/api/v1/klsi/{klsi_id}/tradehistory", pathP: map[string]string{"klsi_id": klsiID}, query: q}
 	if err := s.c.do(ctx, req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
-func (s *KalshiService) GetPrices(ctx context.Context, klsiID string, opts *PriceOptions) (*PriceSeries, error) {
+func (s *KalshiService) GetPrices(ctx context.Context, klsiID string, opts *PriceOptions) ([]KLSIPricePoint, error) {
 	q := url.Values{}
 	opts.apply(q)
-	var out PriceSeries
-	req := &request{method: "GET", path: "/api/v1/klsi/{id}/prices", pathP: map[string]string{"id": klsiID}, query: q}
+	var out []KLSIPricePoint
+	req := &request{method: "GET", path: "/api/v1/klsi/{klsi_id}/prices", pathP: map[string]string{"klsi_id": klsiID}, query: q}
 	if err := s.c.do(ctx, req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
-func (s *KalshiService) GetTopOfBook(ctx context.Context, klsiID string) (*TopOfBookKLSI, error) {
-	var out TopOfBookKLSI
-	req := &request{method: "GET", path: "/api/v1/klsi/{id}/top_of_book", pathP: map[string]string{"id": klsiID}}
+func (s *KalshiService) GetTopOfBook(ctx context.Context, klsiID string) ([]KLSITopOfBook, error) {
+	var out []KLSITopOfBook
+	req := &request{method: "GET", path: "/api/v1/klsi/{klsi_id}/top_of_book", pathP: map[string]string{"klsi_id": klsiID}}
 	if err := s.c.do(ctx, req, &out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out, nil
 }
 
-func (s *KalshiService) GetRawDeltas(ctx context.Context, klsiID string, opts *DeltaOptions) ([]RawDeltaKLSI, error) {
+func (s *KalshiService) GetRawDeltas(ctx context.Context, klsiID string, opts *DeltaOptions) ([]KLSIRawDelta, error) {
 	q := url.Values{}
 	opts.apply(q)
-	var out []RawDeltaKLSI
-	req := &request{method: "GET", path: "/api/v1/klsi/{id}/raw_deltas", pathP: map[string]string{"id": klsiID}, query: q}
+	var out []KLSIRawDelta
+	req := &request{method: "GET", path: "/api/v1/klsi/{klsi_id}/raw_deltas", pathP: map[string]string{"klsi_id": klsiID}, query: q}
 	if err := s.c.do(ctx, req, &out); err != nil {
 		return nil, err
 	}
@@ -217,7 +217,7 @@ func (s *KalshiService) ListMarketsByCategory(ctx context.Context, category stri
 
 func (s *KalshiService) GetEvent(ctx context.Context, eventID string) (*KLSIEvent, error) {
 	var out KLSIEvent
-	req := &request{method: "GET", path: "/api/v1/klsi/event/{id}", pathP: map[string]string{"id": eventID}}
+	req := &request{method: "GET", path: "/api/v1/klsi/event/{event_id}", pathP: map[string]string{"event_id": eventID}}
 	if err := s.c.do(ctx, req, &out); err != nil {
 		return nil, err
 	}
@@ -226,7 +226,7 @@ func (s *KalshiService) GetEvent(ctx context.Context, eventID string) (*KLSIEven
 
 func (s *KalshiService) GetCluster(ctx context.Context, klsiID string) (*ClusterResponse, error) {
 	var out ClusterResponse
-	req := &request{method: "GET", path: "/api/v1/klsi/{id}/cluster", pathP: map[string]string{"id": klsiID}}
+	req := &request{method: "GET", path: "/api/v1/klsi/{klsi_id}/cluster", pathP: map[string]string{"klsi_id": klsiID}}
 	if err := s.c.do(ctx, req, &out); err != nil {
 		return nil, err
 	}
@@ -237,7 +237,7 @@ func (s *KalshiService) GetOrderbookAnalytics(ctx context.Context, klsiID string
 	q := url.Values{}
 	opts.apply(q)
 	var out OrderbookAnalytics
-	req := &request{method: "GET", path: "/api/v1/klsi/{id}/orderbook_analytics", pathP: map[string]string{"id": klsiID}, query: q}
+	req := &request{method: "GET", path: "/api/v1/klsi/{klsi_id}/orderbook_analytics", pathP: map[string]string{"klsi_id": klsiID}, query: q}
 	if err := s.c.do(ctx, req, &out); err != nil {
 		return nil, err
 	}
@@ -248,7 +248,7 @@ func (s *KalshiService) GetBestQuotes(ctx context.Context, klsiID string, opts *
 	q := url.Values{}
 	opts.apply(q)
 	var out BestQuotesSeries
-	req := &request{method: "GET", path: "/api/v1/klsi/{id}/orderbook_analytics/best_quotes", pathP: map[string]string{"id": klsiID}, query: q}
+	req := &request{method: "GET", path: "/api/v1/klsi/{klsi_id}/orderbook_analytics/best_quotes", pathP: map[string]string{"klsi_id": klsiID}, query: q}
 	if err := s.c.do(ctx, req, &out); err != nil {
 		return nil, err
 	}

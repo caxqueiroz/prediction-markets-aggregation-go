@@ -1,52 +1,46 @@
 package delphi
 
+// LimitlessMarket is a Limitless market from the list endpoint.
 type LimitlessMarket struct {
-	MarketID  string  `json:"market_id"`
-	Title     string  `json:"title"`
-	Status    string  `json:"status,omitempty"`
-	YesPrice  float64 `json:"yes_price,omitempty"`
-	NoPrice   float64 `json:"no_price,omitempty"`
-	Volume    float64 `json:"volume,omitempty"`
-	Liquidity float64 `json:"liquidity,omitempty"`
+	LimitlessID string `json:"limitless_id"`
+	Title       string `json:"title"`
+	Rules       any    `json:"rules,omitempty"`
+	Closed      bool   `json:"closed,omitempty"`
+	Category    string `json:"category,omitempty"`
 }
 
-type LimitlessOrderbook struct {
-	MarketID  string           `json:"market_id"`
-	Timestamp string           `json:"timestamp"`
-	Bids      []PolyPriceLevel `json:"bids"`
-	Asks      []PolyPriceLevel `json:"asks"`
+// LimitlessOrderbookSnapshot is a single Limitless orderbook snapshot.
+type LimitlessOrderbookSnapshot struct {
+	TokenID    string    `json:"token_id,omitempty"`
+	BidSide    []float64 `json:"bid_side"`
+	AskSide    []float64 `json:"ask_side"`
+	MarketID   string    `json:"market_id,omitempty"`
+	LastUpdate string    `json:"last_update,omitempty"`
 }
 
+// LimitlessTrade is a single Limitless trade record.
 type LimitlessTrade struct {
-	TradeID   string  `json:"trade_id"`
+	YesPrice  float64 `json:"yes_price"`
+	NoPrice   float64 `json:"no_price"`
+	Count     int     `json:"count"`
+	TakerSide string  `json:"taker_side"`
 	Timestamp string  `json:"timestamp"`
-	Price     float64 `json:"price"`
-	Size      float64 `json:"size"`
 }
 
-type LimitlessTradeHistoryPage struct {
-	Trades []LimitlessTrade `json:"trades"`
-	PageInfo
-}
-
+// LimitlessPricePoint is a single Limitless price sample.
 type LimitlessPricePoint struct {
-	Timestamp string  `json:"timestamp"`
-	Price     float64 `json:"price"`
+	Price        float64 `json:"price"`
+	YesBid       float64 `json:"yes_bid"`
+	YesAsk       float64 `json:"yes_ask"`
+	Volume       float64 `json:"volume"`
+	OpenInterest float64 `json:"open_interest"`
+	Timestamp    string  `json:"timestamp"`
 }
 
-type LimitlessPriceSeries struct {
-	MarketID string                `json:"market_id"`
-	Points   []LimitlessPricePoint `json:"points"`
-}
-
-type LimitlessTopOfBook struct {
-	MarketID  string           `json:"market_id"`
-	Timestamp string           `json:"timestamp"`
-	Bids      []PolyPriceLevel `json:"bids"`
-	Asks      []PolyPriceLevel `json:"asks"`
-}
-
+// LimitlessMarketsPage is the paginated list of Limitless markets.
 type LimitlessMarketsPage struct {
 	Markets []LimitlessMarket `json:"markets"`
-	PageInfo
+	Count   int               `json:"count"`
+	Limit   int               `json:"limit"`
+	Offset  int               `json:"offset"`
 }
